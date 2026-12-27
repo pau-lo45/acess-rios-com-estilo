@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Loja (Shopify)
+- Products, cart and checkout come from the Shopify Storefront API (`src/lib/shopify.ts`, `src/stores/cartStore.ts`); never add mock products or hand-built checkout URLs — Shopify is the single source of truth for catalogue and orders.
+- Prices are formatted with `formatPrice` in `src/lib/money.ts`, never `Intl`/`toLocaleString` — server and browser must render identical text.
+- UI copy is in Portuguese; colours and fonts are tokens in `src/styles.css`.
