@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
-import { Recommendations } from "@/components/Recommendations";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/money";
 import { productQueryOptions } from "@/lib/shopify";
@@ -205,8 +204,6 @@ function ProductPage() {
           </Button>
         </div>
       </div>
-
-      <Recommendations handle={handle} />
     </div>
   );
 }
