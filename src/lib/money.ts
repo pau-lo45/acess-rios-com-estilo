@@ -1,3 +1,8 @@
+/**
+ * Dinheiro: formatar preços (por exemplo "85 000 Kz") e somar o carrinho.
+ * Não usa as funções de formatação do browser de propósito, para o preço
+ * sair exatamente igual no servidor e no telemóvel do cliente.
+ */
 export interface Money {
   amount: string;
   currencyCode: string;

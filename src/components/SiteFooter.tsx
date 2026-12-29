@@ -1,3 +1,4 @@
+/** Rodapé, igual em todas as páginas: nome da loja e ligações principais. */
 import { Link } from "@tanstack/react-router";
 
 export function SiteFooter() {
@@ -16,6 +17,9 @@ export function SiteFooter() {
           </Link>
           <Link to="/produtos" className="text-primary-foreground/80 hover:text-primary-foreground">
             Loja
+          </Link>
+          <Link to="/favoritos" className="text-primary-foreground/80 hover:text-primary-foreground">
+            Favoritos
           </Link>
         </nav>
       </div>

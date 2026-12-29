@@ -1,3 +1,8 @@
+/**
+ * Ligação ao Shopify (Storefront API).
+ * Todos os produtos, preços e fotografias da loja vêm daqui: para mudar o
+ * catálogo, altera-se no painel do Shopify e não neste código.
+ */
 import { queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -31,6 +36,7 @@ export interface ShopifyProduct {
   node: ShopifyProductNode;
 }
 
+// Campos que pedimos ao Shopify para cada produto.
 const PRODUCT_FIELDS = `
   id
   title
@@ -65,6 +71,7 @@ const PRODUCT_BY_HANDLE_QUERY = `
   }
 `;
 
+/** Faz um pedido ao Shopify e devolve a resposta; lança erro se o Shopify recusar. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function storefrontApiRequest(query: string, variables: Record<string, unknown> = {}): Promise<any> {
   const response = await fetch(SHOPIFY_STOREFRONT_URL, {
@@ -99,16 +106,20 @@ export async function storefrontApiRequest(query: string, variables: Record<stri
   return data;
 }
 
+/** Lista de produtos da loja (até 50). */
 export async function fetchProducts(): Promise<ShopifyProduct[]> {
   const data = await storefrontApiRequest(PRODUCTS_QUERY, { first: 50 });
   return (data?.data?.products?.edges ?? []) as ShopifyProduct[];
 }
 
+/** Um produto pelo seu identificador no endereço ("handle"); `null` se não existir. */
 export async function fetchProductByHandle(handle: string): Promise<ShopifyProductNode | null> {
   const data = await storefrontApiRequest(PRODUCT_BY_HANDLE_QUERY, { handle });
   return (data?.data?.product ?? null) as ShopifyProductNode | null;
 }
 
+// Receitas de carregamento usadas pelas páginas: guardam a resposta durante 1 minuto
+// para não repetir o mesmo pedido ao mudar de página.
 export const productsQueryOptions = queryOptions({
   queryKey: ["products"],
   queryFn: fetchProducts,

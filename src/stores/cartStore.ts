@@ -1,3 +1,10 @@
+/**
+ * Carrinho de compras.
+ *
+ * O carrinho verdadeiro vive no Shopify (é lá que o cliente paga). Aqui
+ * guardamos uma cópia no aparelho do cliente, para o carrinho não se perder
+ * ao fechar a página, e mantemos as duas versões iguais.
+ */
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
@@ -26,6 +33,7 @@ interface CartStore {
   getCheckoutUrl: () => string | null;
 }
 
+// Pedidos ao Shopify: consultar, criar, acrescentar, alterar e remover linhas do carrinho.
 const CART_QUERY = `
   query cart($id: ID!) {
     cart(id: $id) { id totalQuantity }
@@ -78,6 +86,7 @@ const CART_LINES_REMOVE_MUTATION = `
 type UserError = { field: string[] | null; message: string };
 type LineResult = { success: boolean; lineId?: string; cartNotFound?: boolean };
 
+/** Prepara o endereço de pagamento devolvido pelo Shopify (nunca o construímos à mão). */
 function formatCheckoutUrl(checkoutUrl: string): string {
   try {
     const url = new URL(checkoutUrl);
@@ -88,6 +97,7 @@ function formatCheckoutUrl(checkoutUrl: string): string {
   }
 }
 
+/** O Shopify apaga carrinhos antigos; aqui detetamos esse caso para criar um novo. */
 function isCartNotFoundError(userErrors: UserError[]): boolean {
   return userErrors.some(
     (e) =>
@@ -96,6 +106,7 @@ function isCartNotFoundError(userErrors: UserError[]): boolean {
   );
 }
 
+/** Cria um carrinho novo no Shopify já com o primeiro artigo. */
 async function createShopifyCart(
   item: CartItem,
 ): Promise<{ cartId: string; checkoutUrl: string; lineId: string } | null> {
@@ -117,6 +128,7 @@ async function createShopifyCart(
   return { cartId: cart.id, checkoutUrl: formatCheckoutUrl(cart.checkoutUrl), lineId };
 }
 
+/** Acrescenta um artigo a um carrinho que já existe. */
 async function addLineToShopifyCart(cartId: string, item: CartItem): Promise<LineResult> {
   const data = await storefrontApiRequest(CART_LINES_ADD_MUTATION, {
     cartId,
@@ -137,6 +149,7 @@ async function addLineToShopifyCart(cartId: string, item: CartItem): Promise<Lin
   return newLine ? { success: true, lineId: newLine.node.id } : { success: true };
 }
 
+/** Muda a quantidade de um artigo. */
 async function updateShopifyCartLine(
   cartId: string,
   lineId: string,
@@ -156,6 +169,7 @@ async function updateShopifyCartLine(
   return { success: Boolean(data?.data?.cartLinesUpdate?.cart) };
 }
 
+/** Tira um artigo do carrinho. */
 async function removeLineFromShopifyCart(cartId: string, lineId: string): Promise<LineResult> {
   const data = await storefrontApiRequest(CART_LINES_REMOVE_MUTATION, {
     cartId,
@@ -171,6 +185,7 @@ async function removeLineFromShopifyCart(cartId: string, lineId: string): Promis
   return { success: Boolean(data?.data?.cartLinesRemove?.cart) };
 }
 
+/** O carrinho em si: a lista de artigos e as ações que as páginas podem usar. */
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({

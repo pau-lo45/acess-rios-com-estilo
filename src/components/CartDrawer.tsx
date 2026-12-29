@@ -1,3 +1,7 @@
+/**
+ * Carrinho: o botão do saco no topo e o painel que desliza da direita,
+ * com os artigos, as quantidades, o total e o botão para pagar no Shopify.
+ */
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";

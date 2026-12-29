@@ -1,8 +1,14 @@
+/**
+ * Página de um produto (/produto/nome-do-produto).
+ * Mostra as fotografias, o preço, a descrição, a escolha de tamanho/cor
+ * (quando existe) e os botões de carrinho e de favoritos.
+ */
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/money";
 import { productQueryOptions } from "@/lib/shopify";
@@ -10,11 +16,13 @@ import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cartStore";
 
 export const Route = createFileRoute("/produto/$handle")({
+  // Vai buscar o produto ao Shopify; se não existir, mostra "Produto não encontrado".
   loader: async ({ context, params }) => {
     const product = await context.queryClient.ensureQueryData(productQueryOptions(params.handle));
     if (!product) throw notFound();
     return product;
   },
+  // Título e imagem que aparecem no Google e ao partilhar a ligação.
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
@@ -77,11 +85,13 @@ function ProductPage() {
 
   if (!product) return <ProductNotFound />;
 
+  // Variantes = combinações de tamanho/cor. "Default Title" significa que não há escolha a fazer.
   const variants = product.variants.edges.map((e) => e.node);
   const options = product.options.filter(
     (o) => !(o.values.length === 1 && o.values[0] === "Default Title"),
   );
   const firstAvailable = variants.find((v) => v.availableForSale) ?? variants[0];
+  // O que está escolhido em cada opção: a escolha do cliente ou, se ainda não escolheu, a primeira disponível.
   const choice = (name: string) =>
     selected[name] ?? firstAvailable?.selectedOptions.find((o) => o.name === name)?.value;
   const variant =
@@ -92,6 +102,7 @@ function ProductPage() {
   const price = variant?.price ?? product.priceRange.minVariantPrice;
   const canBuy = Boolean(variant?.availableForSale);
 
+  // Põe a variante escolhida no carrinho do Shopify e avisa o cliente do resultado.
   const handleAdd = async () => {
     if (!variant) return;
     setPending(true);
@@ -158,7 +169,14 @@ function ProductPage() {
               {product.productType}
             </p>
           )}
-          <h1 className="mt-3 text-4xl font-medium leading-tight sm:text-5xl">{product.title}</h1>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <h1 className="text-4xl font-medium leading-tight sm:text-5xl">{product.title}</h1>
+            <FavoriteButton
+              handle={product.handle}
+              title={product.title}
+              className="mt-1 border border-border"
+            />
+          </div>
           <p data-testid="product-price" className="mt-4 text-2xl font-semibold">
             {formatPrice(price.amount, price.currencyCode)}
           </p>

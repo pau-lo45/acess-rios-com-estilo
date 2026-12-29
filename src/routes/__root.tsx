@@ -1,3 +1,7 @@
+/**
+ * Moldura comum a todas as páginas: cabeçalho, rodapé, avisos (toasts),
+ * página de erro e página "não encontrada". Cada página aparece no <Outlet />.
+ */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -16,6 +20,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { useCartSync } from "@/hooks/useCartSync";
+import { useFavoritesSync } from "@/hooks/useFavoritesSync";
 
 function NotFoundComponent() {
   return (
@@ -129,7 +134,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Liga o carrinho ao Shopify e lê os favoritos guardados no aparelho.
   useCartSync();
+  useFavoritesSync();
+  // `data-ready` passa a "true" quando a página já responde a toques e cliques.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
