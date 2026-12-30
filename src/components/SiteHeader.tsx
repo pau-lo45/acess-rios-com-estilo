@@ -4,10 +4,9 @@
  *  2. barra com o nome da loja, as categorias, a pesquisa, os favoritos e o carrinho.
  *
  * Em ecrãs pequenos as categorias passam para um menu lateral (botão "Menu").
- * As categorias vêm dos produtos do Shopify, por isso mudam sozinhas quando o catálogo muda.
+ * As categorias vêm dos produtos do Shopify (carregadas em src/routes/__root.tsx), por isso mudam sozinhas quando o catálogo muda.
  */
 import { useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Menu, Search } from "lucide-react";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -21,18 +20,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { buildSearch, categoriesOf } from "@/lib/catalogue";
-import { productsQueryOptions } from "@/lib/shopify";
+import { buildSearch } from "@/lib/catalogue";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 
 /** Texto da faixa de aviso. Mude aqui para anunciar uma promoção ou novidade. */
 const ANNOUNCEMENT = "Nova coleção já disponível";
 
-export function SiteHeader() {
+export function SiteHeader({ categories }: { categories: string[] }) {
   const navigate = useNavigate();
-  // Reaproveita os produtos já carregados pela página; não faz um pedido extra quando já existem.
-  const { data: products } = useQuery(productsQueryOptions);
-  const categories = categoriesOf(products ?? []);
   // Só mostramos o número depois de lermos os favoritos guardados no aparelho.
   const favouriteCount = useFavoritesStore((s) => (s.hydrated ? s.handles.length : 0));
 

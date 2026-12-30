@@ -20,6 +20,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { useCartSync } from "@/hooks/useCartSync";
+import { categoriesOf } from "@/lib/catalogue";
+import { productsQueryOptions } from "@/lib/shopify";
 import { useFavoritesSync } from "@/hooks/useFavoritesSync";
 
 function NotFoundComponent() {
@@ -112,6 +114,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  // Categorias para o menu do topo. Se o Shopify falhar, o menu fica sem categorias
+  // mas o resto da loja continua a abrir.
+  loader: async ({ context }) => {
+    try {
+      return categoriesOf(await context.queryClient.ensureQueryData(productsQueryOptions));
+    } catch {
+      return [];
+    }
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -134,6 +145,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const categories = Route.useLoaderData();
   // Liga o carrinho ao Shopify e lê os favoritos guardados no aparelho.
   useCartSync();
   useFavoritesSync();
@@ -145,7 +157,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col" data-ready={ready}>
-        <SiteHeader />
+        <SiteHeader categories={categories} />
         <main className="flex-1">
           <Outlet />
         </main>
