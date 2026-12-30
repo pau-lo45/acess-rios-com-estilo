@@ -90,7 +90,7 @@ function ProductsPage() {
 
   const categories = categoriesOf(products);
   const sort = SORT_OPTIONS.some((option) => option.id === ordem) ? (ordem ?? DEFAULT_SORT) : DEFAULT_SORT;
-  const visible = sortProducts(filterProducts(products, search), sort);
+  const visible = sortProducts(filterProducts(products, buildSearch(search)), sort);
   const hasFilters = Boolean(categoria ?? q ?? preco);
 
   // O texto da caixa de pesquisa. Acompanha o endereço quando este muda por fora
