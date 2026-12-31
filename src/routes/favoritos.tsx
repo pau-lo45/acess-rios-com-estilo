@@ -12,6 +12,8 @@ import { productsQueryOptions } from "@/lib/shopify";
 import { useFavoritesStore } from "@/stores/favoritesStore";
 
 export const Route = createFileRoute("/favoritos")({
+  // Página pessoal: fica fora do mapa do site.
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [

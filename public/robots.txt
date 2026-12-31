@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://pocketful-accessory-market.lovable.app/sitemap.xml

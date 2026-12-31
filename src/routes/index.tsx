@@ -15,6 +15,8 @@ import { categoriesOf } from "@/lib/catalogue";
 import { productsQueryOptions } from "@/lib/shopify";
 
 export const Route = createFileRoute("/")({
+  // Entra no mapa do site (sitemap.xml) para os motores de busca.
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [

@@ -43,6 +43,8 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/produtos")({
+  // Entra no mapa do site (sitemap.xml) para os motores de busca.
+  staticData: { sitemap: true },
   validateSearch: searchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({

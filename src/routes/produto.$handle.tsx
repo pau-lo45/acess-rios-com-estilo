@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cartStore";
 
 export const Route = createFileRoute("/produto/$handle")({
+  // Cada produto entra no mapa do site (ver src/routes/sitemap[.]xml.ts).
+  staticData: { sitemap: true },
   // Vai buscar o produto ao Shopify; se não existir, mostra "Produto não encontrado".
   loader: async ({ context, params }) => {
     const product = await context.queryClient.ensureQueryData(productQueryOptions(params.handle));
